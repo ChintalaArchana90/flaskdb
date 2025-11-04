@@ -1,6 +1,8 @@
-from flask import Flask,request,render_template,url_for,redirect
+from flask import Flask,request,render_template,url_for,redirect,jsonify
 from flask_sqlalchemy import SQLAlchemy
+from flask_cors import CORS
 app = Flask(__name__)
+CORS(app)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:archana@localhost/customers'
 db = SQLAlchemy(app)
 class CustomerModel(db.Model):
@@ -30,7 +32,8 @@ def add_customer():
 @app.route('/all')
 def getall():
     cust = CustomerModel.query.all()
-    return render_template('customerlist.html',cust=cust)
+    # return render_template('customerlist.html',cust=cust)
+    return jsonify([{'id':c.id,'name':c.name,'email':c.email,'address':c.address} for c in cust])
 @app.route('/delete/<int:id>')
 def delete(id):
     cust = CustomerModel.query.get(id)
